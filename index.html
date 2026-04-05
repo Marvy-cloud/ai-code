@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest"></script>
+</head>
+
+<body>
+
+<h2>AI Camera Running...</h2>
+
+<script>
+
+let model, webcam;
+
+async function init() {
+
+    const URL = "PASTE_MODEL_LINK_HERE";
+
+    model = await tmImage.load(URL + "model.json", URL + "metadata.json");
+
+    webcam = new tmImage.Webcam(300, 300, true);
+    await webcam.setup();
+    await webcam.play();
+
+    document.body.appendChild(webcam.canvas);
+
+    window.requestAnimationFrame(loop);
+}
+
+async function loop() {
+
+    webcam.update();
+    await predict();
+    window.requestAnimationFrame(loop);
+}
+
+async function predict() {
+
+    const prediction = await model.predict(webcam.canvas);
+
+    let highest = prediction[0];
+
+    for (let i = 1; i < prediction.length; i++) {
+
+        if (prediction[i].probability > highest.probability) {
+            highest = prediction[i];
+        }
+    }
+
+    if (window.AppInventor) {
+
+        window.AppInventor.setWebViewString(highest.className);
+
+    }
+}
+
+init();
+
+</script>
+
+</body>
+</html>
